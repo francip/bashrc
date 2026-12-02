@@ -216,7 +216,7 @@ EOF
     __get_commands_info() {
         local COMMAND_LIST COMMAND COMMAND_INSTALLED COMMAND_LOCATION COMMAND_VERSION
 
-        COMMAND_LIST=( $* )
+        COMMAND_LIST=( "$@" )
         for COMMAND in "${COMMAND_LIST[@]}"; do
             COMMAND_INSTALLED=`type -t ${COMMAND} 2>/dev/null || whence ${COMMAND} 2>/dev/null`
             if [[ -n "$COMMAND_INSTALLED" ]]; then
@@ -226,7 +226,11 @@ EOF
                 if [[ -n "$COMMAND_VERSION" ]]; then
                     echo -e $COLOR_CYAN_BOLD'  Version  : '${COMMAND_VERSION}$COLOR_NONE
                 fi
-                COMMAND_LOCATION=`type -p ${COMMAND} 2>/dev/null`
+                if [[ -n $ZSH_VERSION ]]; then
+                    COMMAND_LOCATION=$(whence -p "$COMMAND" 2>/dev/null)
+                else
+                    COMMAND_LOCATION=$(type -p "$COMMAND" 2>/dev/null)
+                fi
                 if [[ -n "$COMMAND_LOCATION" ]]; then
                     echo -e $COLOR_CYAN_BOLD'  Location : '${COMMAND_LOCATION}$COLOR_NONE
                 fi
@@ -260,6 +264,37 @@ EOF
         # Updates installed toolchains and self-updates standalone rustup.
         # Packaged builds (including Homebrew) disable self-update at build time.
         rustup update
+    }
+
+    __setup_agy() {
+        __add_to_path "$HOME/.local/bin"
+        command -v agy >/dev/null 2>&1 && return 0
+
+        (
+            set -o pipefail
+            local installer_home bin_dir="$HOME/.local/bin"
+            installer_home=$(mktemp -d) || exit $?
+            trap 'rm -rf -- "${installer_home:?}"' EXIT
+
+            # The bootstrapper runs agy install, which edits shell profiles.
+            # Give it a temporary home and send only the binary to our shared PATH.
+            curl -fsSL https://antigravity.google/cli/install.sh |
+                env HOME="$installer_home" ZDOTDIR="$installer_home" \
+                    XDG_CONFIG_HOME="$installer_home/.config" BASH_ENV= \
+                    bash -s -- --dir "$bin_dir"
+        ) || return $?
+
+        __add_to_path "$HOME/.local/bin"
+        if ! command -v agy >/dev/null 2>&1; then
+            echo "Antigravity CLI installer did not put agy on PATH." >&2
+            return 1
+        fi
+    }
+
+    __latest_agy() {
+        [[ -z $LATEST_SKIP_AGY ]] || return 0
+        command -v agy >/dev/null 2>&1 || return 0
+        agy update
     }
 
     setup_env() {
@@ -339,6 +374,11 @@ EOF
 
         # copilot — GitHub Copilot CLI (standalone bundled binary, installs to ~/.local/bin)
         command -v copilot >/dev/null || curl -fsSL https://gh.io/copilot-install | bash
+
+        # agy — Google Antigravity CLI
+        if [[ $SH_OS_TYPE == OSX || $SH_OS_TYPE == Linux ]]; then
+            __setup_agy || return $?
+        fi
 
         # gemini — Google Gemini CLI (npm install -g @anthropic-ai/gemini... nah just kidding)
         # command -v gemini >/dev/null || npm install -g @anthropic-ai/gemini  # TODO: verify package name
@@ -427,7 +467,7 @@ EOF
         echo
         echo -e 'Looking for '$COLOR_CYAN_BOLD'common'$COLOR_NONE' tools...'
 
-        __get_commands_info git gh brew bun nvm node npm pnpm python python3 pip pip3 pipx poetry uv hf go zig rustup cargo rustc ruby gem code arduino-cli claude codex copilot gemini prime prime-agent omp pi llama-server gcc clang ccache cmake ninja tmux curl convert docker nvcc adb jq
+        __get_commands_info git gh brew bun nvm node npm pnpm python python3 pip pip3 pipx poetry uv hf go zig rustup cargo rustc ruby gem code arduino-cli claude codex copilot gemini agy prime prime-agent omp pi llama-server gcc clang ccache cmake ninja tmux curl convert docker nvcc adb jq
 
         if [[ $SH_OS_TYPE == OSX ]]; then
             echo
@@ -955,6 +995,7 @@ EOF
                     uv tool upgrade --all
                 fi
             fi
+            __latest_agy
         }
 
         mdns_list() {
@@ -1071,6 +1112,7 @@ EOF
                         uv tool upgrade --all
                     fi
                 fi
+                __latest_agy
             }
         fi
 
@@ -1230,6 +1272,7 @@ EOF
                     uv tool upgrade --all
                 fi
             fi
+            __latest_agy
         }
     fi
 

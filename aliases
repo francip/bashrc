@@ -186,6 +186,10 @@ EOF
         copilot --yolo --experimental --add-dir ~/src "$@"
     }
 
+    ag() {
+        agy --dangerously-skip-permissions --add-dir ~/src "$@"
+    }
+
     prm() {
         prime-agent "$@"
     }

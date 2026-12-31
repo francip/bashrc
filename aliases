@@ -178,20 +178,12 @@ EOF
         gemini --yolo --include-directories ~/src "$@"
     }
 
-    cld() {
-        claude --dangerously-skip-permissions --add-dir ~/src "$@"
-    }
-
     cpl() {
         copilot --yolo --experimental --add-dir ~/src "$@"
     }
 
     ag() {
         agy --dangerously-skip-permissions --add-dir ~/src "$@"
-    }
-
-    prm() {
-        prime-agent "$@"
     }
 
     ompy() {
@@ -201,20 +193,6 @@ EOF
 
     hms() {
         TERM=xterm-256color TERM_PROGRAM= hermes --tui --yolo "$@"
-    }
-
-    # Kill orphaned MCP servers and biome LSPs from dead Claude Code sessions
-    claude-gc() {
-        local mcp_killed=0 biome_killed=0
-        # Kill mongodb-mcp-server processes whose parent is init (orphaned)
-        while read -r pid; do
-            kill "$pid" 2>/dev/null && ((mcp_killed++))
-        done < <(pgrep -P 1 -f "mongodb-mcp-server")
-        # Kill orphaned biome processes
-        while read -r pid; do
-            kill "$pid" 2>/dev/null && ((biome_killed++))
-        done < <(pgrep -P 1 -f "biome")
-        echo "Reaped $mcp_killed MCP servers, $biome_killed biome LSPs"
     }
 
     __get_commands_info() {
@@ -370,9 +348,6 @@ EOF
 
         # --- AI/ML tools ---
 
-        # claude — Claude Code CLI
-        command -v claude >/dev/null || npm install -g @anthropic-ai/claude-code
-
         # codex — OpenAI Codex CLI
         command -v codex >/dev/null || npm install -g @openai/codex
 
@@ -384,11 +359,9 @@ EOF
             __setup_agy || return $?
         fi
 
-        # gemini — Google Gemini CLI (npm install -g @anthropic-ai/gemini... nah just kidding)
-        # command -v gemini >/dev/null || npm install -g @anthropic-ai/gemini  # TODO: verify package name
+        # gemini — Google Gemini CLI
 
         # code — Visual Studio Code editor (manual install)
-        # prime — (manual install)
 
         # hf — Hugging Face CLI
         command -v hf >/dev/null || uv tool install huggingface-hub
@@ -457,7 +430,6 @@ EOF
         echo
         echo "--- Next steps for you... ---"
         echo "  nvm install --lts          # Install Node via nvm"
-        echo "  claude                     # Log in to Claude Code on first run"
         echo "  codex                      # Set OPENAI_API_KEY for Codex"
         echo "  git config --global user.name / user.email"
         echo "  gh auth login              # Authenticate GitHub CLI"
@@ -471,7 +443,7 @@ EOF
         echo
         echo -e 'Looking for '$COLOR_CYAN_BOLD'common'$COLOR_NONE' tools...'
 
-        __get_commands_info git gh brew bun nvm node npm pnpm python python3 pip pip3 pipx poetry uv hf go zig rustup cargo rustc ruby gem code arduino-cli claude codex copilot gemini agy prime prime-agent omp pi llama-server gcc clang ccache cmake ninja tmux curl convert docker nvcc adb jq
+        __get_commands_info git gh brew bun nvm node npm pnpm python python3 pip pip3 pipx poetry uv hf go zig rustup cargo rustc ruby gem code arduino-cli codex copilot gemini agy omp pi llama-server gcc clang ccache cmake ninja tmux curl convert docker nvcc adb jq
 
         if [[ $SH_OS_TYPE == OSX ]]; then
             echo
@@ -654,7 +626,7 @@ try {
     # OS-specific aliases and functions
 
     # Space- or comma-separated packages managed outside `latest`.
-    NPM_SKIP_GLOBAL_PACKAGES=${NPM_SKIP_GLOBAL_PACKAGES-prime-agent}
+    NPM_SKIP_GLOBAL_PACKAGES=${NPM_SKIP_GLOBAL_PACKAGES-}
 
     __latest_npm_script_policy() {
         # latest allows all global npm install scripts by default. On a restricted

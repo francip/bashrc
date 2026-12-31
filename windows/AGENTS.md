@@ -77,37 +77,6 @@ Requires `openssh-sftp-server` package installed in WSL (`apt install openssh-sf
 9. Add key to agent (persists across reboots): `ssh-add C:\Users\francip\.ssh\id_rsa_personal`
 10. Verify firewall rule exists: `Get-NetFirewallRule -DisplayName '*ssh*'`
 
-## Claude Code statusline
-
-A custom statusline script (`statusline-command.sh`) shows user, host, path, git
-branch, model, and context usage — matching the shell prompt style.
-
-### Apply steps
-
-1. Copy the script:
-
-       cp statusline-command.sh ~/.claude/statusline-command.sh
-
-2. Add to `~/.claude/settings.json` (create if missing, merge if existing):
-
-       {
-         "statusLine": {
-           "type": "command",
-           "command": "bash ~/.claude/statusline-command.sh"
-         }
-       }
-
-   If `settings.json` already exists, add the `"statusLine"` key to the existing
-   object — don't overwrite other settings.
-
-3. Restart Claude Code. The statusline appears at the bottom of the terminal.
-
-### Requirements
-
-- `node` on PATH (used for JSON parsing; guaranteed available since Claude Code is a Node.js app)
-- `git` on PATH (for branch display)
-- `cygpath` (ships with Git for Windows; used for Windows path display)
-
 ## Note on SSH clients
 
 The Windows OpenSSH client (`C:\Windows\System32\OpenSSH\ssh.exe`) can access the

@@ -69,7 +69,7 @@ for %%s in (%SCRIPTS%) do (
 )
 
 :: Git Bash dotfiles — symlink .bash_profile and .bashrc into %USERPROFILE%
-:: so that Git Bash (and tools that spawn it, like Claude Code) pick up our config.
+:: so that Git Bash and tools that spawn it pick up our config.
 set "BASH_FILES=bash_profile bashrc"
 
 for %%b in (%BASH_FILES%) do (

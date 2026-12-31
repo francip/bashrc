@@ -43,14 +43,12 @@ if !IS_INTERACTIVE! equ 1 (
     doskey ls=dir $*
     doskey cat=type $*
     doskey e=code $*
-    doskey cld=claude --dangerously-skip-permissions --add-dir C:\Src $*
     doskey cdx=codex --dangerously-bypass-approvals-and-sandbox --add-dir C:\Src $*
     doskey cpl=copilot --yolo --experimental --add-dir C:\Src $*
     doskey ag=agy --dangerously-skip-permissions --add-dir C:\Src $*
 
-    REM Point Git and SSH at the Windows native OpenSSH so everything
-    REM -- including Git Bash shells spawned by Claude Code -- uses the
-    REM Windows ssh-agent service instead of a standalone Git Bash agent.
+    REM Point Git and SSH at Windows native OpenSSH so that they and Git Bash
+    REM use the Windows ssh-agent service instead of a standalone Git Bash agent.
     if exist "C:\Windows\System32\OpenSSH\ssh.exe" (
         endlocal
         set "GIT_SSH=C:\Windows\System32\OpenSSH\ssh.exe"
